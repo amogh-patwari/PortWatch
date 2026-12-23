@@ -1,42 +1,102 @@
 # PortWatch
 
-A lightweight localhost TCP port monitoring utility 
+A lightweight localhost TCP port checker 
 
 ## Overview
 
-PortWatch helps developers check whether services on their own machine are accepting TCP connections. It is intended for local development environments, such as checking PostgreSQL, Redis, or other locally running services.
+You start your app and it fails : *connection refused* 
 
-## Planned Features
+PortWatch answers one question quickly : **is anything accepting connections on the given port?** It knocks on the door , If someone answers , the port is `UP` ,else `DOWN`.
 
-- Check whether a specified localhost TCP port is reachable.
-- Check the status of a configured list of localhost ports.
-- Return simple `UP` or `DOWN` results as JSON.
-- Configure monitored ports without a database.
+I built this is as a learning project to undersatnd Java sockets.
 
+
+## Tech stack
+ 
+- Java 21 or newer
+- Spring Boot 4.2.1 (Spring Web MVC)
+- Maven
+- `java.net.Socket`
+
+
+## Getting started
+ 
+You need JDK 21 or newer, and a network connection for the first build.
+ 
+```bash
+git clone https://github.com/YOUR_USERNAME/portwatch.git
+cd portwatch
+```
+ 
+Run it on Windows:
+ 
+```cmd
+mvnw.cmd spring-boot:run
+```
+ 
+Or on macOS/Linux:
+ 
+```bash
+./mvnw spring-boot:run
+```
+ 
+The app starts at `http://localhost:8080`.
+ 
+## Configuration
+ 
+Edit `src/main/resources/application.properties`:
+ 
+```properties
+# Ports checked by /api/services
+portwatch.ports=8080,9999
+ 
+# Accept requests from this machine only
+server.address=127.0.0.1
+```
+ 
+Restart the app after any change.
+ 
 
 ## API Endpoints
-
-### Check a single port
-
+### Check one port
+ 
 ```http
-GET /api/check?portNumber=5432
+GET /api/check?portNumber=8080
 ```
-
-### Check configured ports
-
+ 
+```json
+{ "port": 8080, "status": "UP" }
+```
+ 
+### Check the configured ports
+ 
 ```http
 GET /api/services
 ```
+ 
+```json
+[
+  { "port": 8080, "status": "UP" },
+  { "port": 9999, "status": "DOWN" }
+]
+```
+ 
 
-
-
-## Project Structure (Planned)
-
+## Project structure
+ 
 ```text
 src/main/java/com/amogh/portwatch/
 ├── PortwatchApplication.java
 ├── controller/
-│   └── PortController.java
+│   └── PortWatchController.java
+├── model/
+│   └── PortStatus.java
 └── service/
-    └── PortService.java
+    └── PortWatchService.java
+```
 
+
+## Limitations
+ 
+- It checks `localhost` only. A service listening only on the IPv6 address `::1` may show as `DOWN`.
+- `UP` means the port accepts connections, not that the service is healthy.

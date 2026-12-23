@@ -19,7 +19,7 @@ PortWatch helps developers check whether services on their own machine are accep
 ### Check a single port
 
 ```http
-GET /api/check?port=5432
+GET /api/check?portNumber=5432
 ```
 
 ### Check configured ports
